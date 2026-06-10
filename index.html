@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPERBIO — Crafting the Future of Digital Content</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ocean: '#0077B6',
+                        'ocean-dark': '#005a8a',
+                        'orange-brand': '#FF6600',
+                        'cyan-light': '#9DF4FE',
+                        dark: '#050505',
+                        'dark-card': '#0A0A0A',
+                        'dark-border': 'rgba(255,255,255,0.08)',
+                    },
+                    fontFamily: {
+                        syne: ['Syne', 'sans-serif'],
+                        barlow: ['Barlow Condensed', 'sans-serif'],
+                        mont: ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { background: #050505; }
+        body { background: #050505; color: #fff; font-family: 'Montserrat', sans-serif; overflow-x: hidden; }
+        ::selection { background: #0077B6; color: #fff; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #0077B6; border-radius: 3px; }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #050505;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+        #loader.done { transform: translateY(-100%); }
+        .loader-logo-sup {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(48px, 10vw, 96px); letter-spacing: -0.04em;
+            color: #9DF4FE; line-height: 0.85;
+            opacity: 0; transform: translateX(-40px);
+            animation: slideInLeft 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .loader-logo-bio {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(48px, 10vw, 96px); letter-spacing: -0.04em;
+            color: #9DF4FE; line-height: 0.85;
+            opacity: 0; transform: translateX(40px);
+            animation: slideInRight 0.8s 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            text-shadow: 0 0 10px rgba(0,119,182,0.8), 0 0 20px rgba(0,119,182,0.5), 0 0 40px rgba(0,119,182,0.3), 0 0 80px rgba(0,119,182,0.15);
+        }
+        .loader-logo-sup { text-shadow: 0 0 10px rgba(0,119,182,0.8), 0 0 20px rgba(0,119,182,0.5), 0 0 40px rgba(0,119,182,0.3), 0 0 80px rgba(0,119,182,0.15); }
+        .loader-line {
+            width: 0; height: 1px; background: linear-gradient(90deg, #0077B6, #9DF4FE);
+            margin: 24px 0; animation: expandLine 1s 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .loader-tagline {
+            font-family: 'Barlow Condensed', sans-serif; font-weight: 300;
+            font-size: clamp(12px, 2vw, 16px); letter-spacing: 0.3em;
+            text-transform: uppercase; color: rgba(255,255,255,0.5);
+            opacity: 0; animation: fadeUp 0.8s 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .loader-counter {
+            position: absolute; bottom: 48px; right: 48px;
+            font-family: 'Syne', sans-serif; font-weight: 700;
+            font-size: 18px; color: rgba(255,255,255,0.3);
+            letter-spacing: 0.05em;
+        }
+        .loader-progress {
+            position: absolute; bottom: 0; left: 0; height: 2px;
+            background: linear-gradient(90deg, #0077B6, #9DF4FE, #FF6600);
+            width: 0%; transition: width 0.05s linear;
+        }
+
+        @keyframes slideInLeft { to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { to { opacity: 1; transform: translateX(0); } }
+        @keyframes expandLine { to { width: 120px; } }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+        .loader-tagline { transform: translateY(10px); }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            position: fixed; width: 8px; height: 8px;
+            background: #9DF4FE; border-radius: 50%;
+            pointer-events: none; z-index: 9998;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring {
+            position: fixed; width: 40px; height: 40px;
+            border: 1px solid rgba(157,244,254,0.4); border-radius: 50%;
+            pointer-events: none; z-index: 9997;
+            transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring.hovering {
+            width: 64px; height: 64px;
+            border-color: rgba(255,102,0,0.6);
+        }
+
+        /* Neon Glow */
+        .neon-text {
+            color: #9DF4FE;
+            text-shadow: 0 0 10px rgba(0,119,182,0.8), 0 0 20px rgba(0,119,182,0.5), 0 0 40px rgba(0,119,182,0.3);
+        }
+        .neon-subtle {
+            text-shadow: 0 0 10px rgba(0,119,182,0.4), 0 0 20px rgba(0,119,182,0.2);
+        }
+
+        /* Grid Overlay */
+        .grid-overlay {
+            background-image:
+                linear-gradient(rgba(0,119,182,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,119,182,0.04) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        /* Reveal Animations */
+        .reveal { opacity: 0; transform: translateY(60px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .reveal-left { opacity: 0; transform: translateX(-60px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-left.active { opacity: 1; transform: translateX(0); }
+        .reveal-right { opacity: 0; transform: translateX(60px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-right.active { opacity: 1; transform: translateX(0); }
+        .reveal-scale { opacity: 0; transform: scale(0.9); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-scale.active { opacity: 1; transform: scale(1); }
+        .stagger-1 { transition-delay: 0.1s; }
+        .stagger-2 { transition-delay: 0.2s; }
+        .stagger-3 { transition-delay: 0.3s; }
+        .stagger-4 { transition-delay: 0.4s; }
+        .stagger-5 { transition-delay: 0.5s; }
+
+        /* Marquee */
+        .marquee-track {
+            display: flex; width: max-content;
+            animation: marquee 30s linear infinite;
+        }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* Hero Canvas */
+        #hero-canvas { position: absolute; inset: 0; z-index: 0; }
+
+        /* Work Card */
+        .work-card { position: relative; overflow: hidden; cursor: pointer; }
+        .work-card img {
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease;
+            filter: grayscale(60%) brightness(0.8);
+        }
+        .work-card:hover img { transform: scale(1.08); filter: grayscale(0%) brightness(1); }
+        .work-card .overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(5,5,5,0.9) 0%, rgba(5,5,5,0.3) 40%, transparent 100%);
+            transition: background 0.5s ease;
+        }
+        .work-card:hover .overlay { background: linear-gradient(to top, rgba(0,119,182,0.3) 0%, rgba(5,5,5,0.1) 40%, transparent 100%); }
+        .work-card .card-content { transform: translateY(20px); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .work-card:hover .card-content { transform: translateY(0); }
+        .work-card .arrow-icon { opacity: 0; transform: translate(-10px, 10px); transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .work-card:hover .arrow-icon { opacity: 1; transform: translate(0, 0); }
+
+        /* Attribute Card */
+        .attr-card {
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; overflow: hidden;
+        }
+        .attr-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0,119,182,0.12) 0%, transparent 60%);
+            opacity: 0; transition: opacity 0.5s ease;
+        }
+        .attr-card:hover::before { opacity: 1; }
+        .attr-card:hover { border-color: rgba(0,119,182,0.3); transform: translateY(-4px); }
+        .attr-card .attr-number {
+            transition: color 0.5s ease;
+        }
+        .attr-card:hover .attr-number { color: #FF6600; }
+
+        /* Service Row */
+        .service-row {
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.4s ease; cursor: pointer;
+        }
+        .service-row:hover { border-color: rgba(0,119,182,0.4); padding-left: 16px; }
+        .service-row .service-arrow { opacity: 0; transform: translateX(-10px); transition: all 0.4s ease; }
+        .service-row:hover .service-arrow { opacity: 1; transform: translateX(0); }
+
+        /* CTA Button */
+        .cta-btn {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, #FF6600, #FF8533);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cta-btn::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, #0077B6, #0096D6);
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cta-btn:hover::before { transform: translateY(0); }
+        .cta-btn span { position: relative; z-index: 1; }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed; inset: 0; z-index: 9990;
+            background: rgba(5,5,5,0.98); backdrop-filter: blur(20px);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .mobile-menu.open { opacity: 1; pointer-events: all; }
+        .mobile-menu a {
+            display: block; font-family: 'Syne', sans-serif; font-weight: 700;
+            font-size: clamp(32px, 8vw, 56px); color: #fff;
+            text-decoration: none; padding: 12px 0;
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+        }
+        .mobile-menu.open a { opacity: 1; transform: translateY(0); }
+        .mobile-menu a:hover { color: #9DF4FE; }
+        .mobile-menu.open a:nth-child(1) { transition-delay: 0.1s; }
+        .mobile-menu.open a:nth-child(2) { transition-delay: 0.15s; }
+        .mobile-menu.open a:nth-child(3) { transition-delay: 0.2s; }
+        .mobile-menu.open a:nth-child(4) { transition-delay: 0.25s; }
+        .mobile-menu.open a:nth-child(5) { transition-delay: 0.3s; }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            animation: scrollBounce 2s ease-in-out infinite;
+        }
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateY(0); opacity: 1; }
+            50% { transform: translateY(8px); opacity: 0.5; }
+        }
+
+        /* Watermark Text */
+        .watermark {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(80px, 15vw, 200px); letter-spacing: -0.04em;
+            color: rgba(255,255,255,0.02); line-height: 0.85;
+            user-select: none; pointer-events: none;
+        }
+
+        /* Glow Blob */
+        .glow-blob {
+            position: absolute; border-radius: 50%; filter: blur(120px);
+            pointer-events: none; opacity: 0.15;
+        }
+
+        @media (max-width: 768px) {
+            .cursor-dot, .cursor-ring { display: none !important; }
+            .loader-counter { bottom: 24px; right: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="loader-logo-sup">SUP<span style="letter-spacing: -0.02em;">ER</span></div>
+        <div class="loader-logo-bio">BIO</div>
+        <div class="loader-line"></div>
+        <div class="loader-tagline">Crafting the future of digital content</div>
+        <div class="loader-counter"><span id="counter-num">0</span>%</div>
+        <div class="loader-progress" id="loader-progress"></div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <nav class="text-center">
+            <a href="#about" onclick="closeMobileMenu()">About</a>
+            <a href="#attributes" onclick="closeMobileMenu()">Attributes</a>
+            <a href="#services" onclick="closeMobileMenu()">Services</a>
+            <a href="#work" onclick="closeMobileMenu()">Work</a>
+            <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+        </nav>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-[9995] transition-all duration-500" style="background: transparent;">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-1 group">
+                <span class="font-syne font-extrabold text-xl tracking-tight text-white group-hover:text-cyan-light transition-colors duration-300">SUPER</span>
+                <span class="font-syne font-extrabold text-xl tracking-tight neon-text group-hover:text-cyan-light transition-colors duration-300">BIO</span>
+            </a>
+            <div class="hidden md:flex items-center gap-10">
+                <a href="#about" class="font-barlow font-medium text-sm uppercase tracking-[0.15em] text-white/60 hover:text-cyan-light transition-colors duration-300">About</a>
+                <a href="#services" class="font-barlow font-medium text-sm uppercase tracking-[0.15em] text-white/60 hover:text-cyan-light transition-colors duration-300">Services</a>
+                <a href="#work" class="font-barlow font-medium text-sm uppercase tracking-[0.15em] text-white/60 hover:text-cyan-light transition-colors duration-300">Work</a>
+                <a href="#contact" class="font-mont font-semibold text-xs uppercase tracking-[0.1em] bg-ocean/20 border border-ocean/40 text-cyan-light px-6 py-3 rounded-full hover:bg-ocean hover:border-ocean transition-all duration-300">Get in Touch</a>
+            </div>
+            <button id="menu-toggle" class="md:hidden relative w-8 h-8 flex flex-col items-center justify-center gap-1.5 z-[9996]" onclick="toggleMobileMenu()">
+                <span class="menu-line w-6 h-[1.5px] bg-white transition-all duration-300 origin-center"></span>
+                <span class="menu-line w-6 h-[1.5px] bg-white transition-all duration-300 origin-center"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" style="opacity: 0;">
+
+        <!-- Hero Section -->
+        <section id="hero" class="relative min-h-screen flex flex-col justify-center items-center overflow-hidden grid-overlay">
+            <canvas id="hero-canvas"></canvas>
+
+            <div class="glow-blob w-[500px] h-[500px] bg-ocean top-1/4 -left-48" style="opacity: 0.08;"></div>
+            <div class="glow-blob w-[400px] h-[400px] bg-orange-brand bottom-1/4 -right-32" style="opacity: 0.06;"></div>
+
+            <div class="relative z-10 text-center px-6 max-w-[1400px] mx-auto">
+                <div class="overflow-hidden mb-6">
+                    <p class="font-barlow font-light text-sm md:text-base uppercase tracking-[0.4em] text-white/40 hero-anim" style="transform: translateY(100%); transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s, opacity 1s ease 0.1s; opacity: 0;">
+                        Digital Content Studio
+                    </p>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 class="font-syne font-extrabold text-[clamp(40px,10vw,120px)] leading-[0.9] tracking-[-0.04em] uppercase hero-anim" style="transform: translateY(100%); transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s, opacity 1s ease 0.2s; opacity: 0;">
+                        We Craft
+                    </h1>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 class="font-syne font-extrabold text-[clamp(40px,10vw,120px)] leading-[0.9] tracking-[-0.04em] uppercase neon-text hero-anim" style="transform: translateY(100%); transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.35s, opacity 1s ease 0.35s; opacity: 0;">
+                        The Future
+                    </h1>
+                </div>
+                <div class="overflow-hidden mt-2">
+                    <h1 class="font-syne font-extrabold text-[clamp(28px,7vw,90px)] leading-[0.9] tracking-[-0.04em] uppercase text-white/80 hero-anim" style="transform: translateY(100%); transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.5s, opacity 1s ease 0.5s; opacity: 0;">
+                        of Digital Content
+                    </h1>
+                </div>
+                <div class="overflow-hidden mt-8 md:mt-12">
+                    <p class="font-mont font-light text-sm md:text-base text-white/40 max-w-xl mx-auto leading-relaxed hero-anim" style="transform: translateY(100%); transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.65s, opacity 1s ease 0.65s; opacity: 0;">
+                        A forward-thinking brand dedicated to crafting visually compelling and emotionally engaging content that stands the test of time.
+                    </p>
+                </div>
+            </div>
+
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 scroll-indicator hero-anim" style="opacity: 0; transition: opacity 1s ease 1s;">
+                <span class="font-barlow font-light text-[10px] uppercase tracking-[0.3em] text-white/30">Scroll</span>
+                <div class="w-[1px] h-8 bg-gradient-to-b from-white/30 to-transparent"></div>
+            </div>
+        </section>
+
+        <!-- Marquee Strip -->
+        <div class="relative py-6 border-y border-white/[0.06] overflow-hidden bg-dark-card">
+            <div class="marquee-track">
+                <span class="flex items-center gap-8 px-4">
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Trustworthy</span>
+                    <span class="w-2 h-2 rounded-full bg-orange-brand/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Futuristic</span>
+                    <span class="w-2 h-2 rounded-full bg-ocean/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Fun</span>
+                    <span class="w-2 h-2 rounded-full bg-cyan-light/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Distinctive</span>
+                    <span class="w-2 h-2 rounded-full bg-orange-brand/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Innovative</span>
+                    <span class="w-2 h-2 rounded-full bg-ocean/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Creative</span>
+                    <span class="w-2 h-2 rounded-full bg-cyan-light/60"></span>
+                </span>
+                <span class="flex items-center gap-8 px-4">
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Trustworthy</span>
+                    <span class="w-2 h-2 rounded-full bg-orange-brand/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Futuristic</span>
+                    <span class="w-2 h-2 rounded-full bg-ocean/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Fun</span>
+                    <span class="w-2 h-2 rounded-full bg-cyan-light/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Distinctive</span>
+                    <span class="w-2 h-2 rounded-full bg-orange-brand/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Innovative</span>
+                    <span class="w-2 h-2 rounded-full bg-ocean/60"></span>
+                    <span class="font-syne font-bold text-lg md:text-xl uppercase tracking-[0.1em] text-white/10 whitespace-nowrap">Creative</span>
+                    <span class="w-2 h-2 rounded-full bg-cyan-light/60"></span>
+                </span>
+            </div>
+        </div>
+
+        <!-- About Section -->
+        <section id="about" class="relative py-24 md:py-40 overflow-hidden">
+            <div class="watermark absolute top-12 -right-8 md:right-12">SB</div>
+            <div class="max-w-[1400px] mx-auto px-6 md:px-8">
+                <div class="grid md:grid-cols-12 gap-12 md:gap-8">
+                    <div class="md:col-span-4">
+                        <div class="reveal">
+                            <span class="font-barlow font-medium text-xs uppercase tracking-[0.3em] text-orange-brand">About Us</span>
+                            <div class="w-12 h-[1px] bg-ocean mt-4"></div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-8">
+                        <h2 class="font-syne font-extrabold text-3xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[1.05] reveal stagger-1">
+                            SuperBio is a forward-thinking brand dedicated to crafting
+                            <span class="neon-text">visually compelling</span> and
+                            <span class="text-orange-brand">emotionally engaging</span> content.
+                        </h2>
+                        <p class="font-mont font-light text-base md:text-lg text-white/40 mt-8 max-w-2xl leading-relaxed reveal stagger-2">
+                            As a brand that thrives on creativity and innovation, we aim to revolutionize digital content by providing audiences with inspiring, high-energy, and educational experiences that stand the test of time.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mt-20 md:mt-28 pt-12 border-t border-white/[0.06]">
+                    <div class="reveal stagger-1">
+                        <div class="font-syne font-extrabold text-4xl md:text-5xl neon-text counter" data-target="150">0</div>
+                        <div class="font-barlow font-medium text-xs uppercase tracking-[0.2em] text-white/30 mt-3">Projects Delivered</div>
+                    </div>
+                    <div class="reveal stagger-2">
+                        <div class="font-syne font-extrabold text-4xl md:text-5xl text-white counter" data-target="50">0</div>
+                        <div class="font-barlow font-medium text-xs uppercase tracking-[0.2em] text-white/30 mt-3">Brand Partners</div>
+                    </div>
+                    <div class="reveal stagger-3">
+                        <div class="font-syne font-extrabold text-4xl md:text-5xl text-orange-brand counter" data-target="12">0</div>
+                        <div class="font-barlow font-medium text-xs uppercase tracking-[0.2em] text-white/30 mt-3">Awards Won</div>
+                    </div>
+                    <div class="reveal stagger-4">
+                        <div class="font-syne font-extrabold text-4xl md:text-5xl text-white counter" data-target="2">0</div>
+                        <div class="font-barlow font-medium text-xs uppercase tracking-[0.2em] text-white/30 mt-3">Million Reach</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Brand Attributes -->
+        <section id="attributes" class="relative py-24 md:py-40 bg-dark-card overflow-hidden">
+            <div class="glow-blob w-[600px] h-[600px] bg-ocean top-0 left-1/2 -translate-x-1/2" style="opacity: 0.04;"></div>
+            <div class="max-w-[1400px] mx-auto px-6 md:px-8 relative z-10">
+                <div class="text-center mb-16 md:mb-24">
+                    <span class="font-barlow font-medium text-xs uppercase tracking-[0.3em] text-ocean reveal">Brand Perception</span>
+                    <h2 class="font-syne font-extrabold text-3xl md:text-5xl lg:text-6xl tracking-[-0.03em] mt-4 reveal stagger-1">
+                        Built on Four <span class="neon-text">Foundations</span>
+                    </h2>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4 md:gap-6">
+                    <!-- Trustworthy -->
+                    <div class="attr-card rounded-2xl p-8 md:p-12 bg-dark/50 reveal stagger-1" onmousemove="updateCardGlow(event, this)">
+                        <span class="attr-number font-syne font-extrabold text-6xl md:text-8xl text-white/[0.06] leading-none">01</span>
+                        <h3 class="font-syne font-bold text-2xl md:text-3xl tracking-tight mt-4">Trustworthy</h3>
+                        <p class="font-mont font-light text-sm md:text-base text-white/40 mt-4 leading-relaxed max-w-md">
+                            We are a reliable brand known for authenticity, transparency, and high-quality content. We aim to create content that is reliable, high-quality, and consistent.
+                        </p>
+                        <div class="flex items-center gap-2 mt-6">
+                            <div class="w-8 h-[1px] bg-ocean"></div>
+                            <span class="font-barlow text-xs uppercase tracking-[0.2em] text-ocean/60">Core Value</span>
+                        </div>
+                    </div>
+
+                    <!-- Futuristic -->
+                    <div class="attr-card rounded-2xl p-8 md:p-12 bg-dark/50 reveal stagger-2" onmousemove="updateCardGlow(event, this)">
+                        <span class="attr-number font-syne font-extrabold text-6xl md:text-8xl text-white/[0.06] leading-none">02</span>
+                        <h3 class="font-syne font-bold text-2xl md:text-3xl tracking-tight mt-4">Futuristic</h3>
+                        <p class="font-mont font-light text-sm md:text-base text-white/40 mt-4 leading-relaxed max-w-md">
+                            We are well known for our forward-thinking visual style that embraces modern trends and technology. We leverage the latest to create cutting-edge content.
+                        </p>
+                        <div class="flex items-center gap-2 mt-6">
+                            <div class="w-8 h-[1px] bg-cyan-light"></div>
+                            <span class="font-barlow text-xs uppercase tracking-[0.2em] text-cyan-light/60">Identity</span>
+                        </div>
+                    </div>
+
+                    <!-- Fun -->
+                    <div class="attr-card rounded-2xl p-8 md:p-12 bg-dark/50 reveal stagger-3" onmousemove="updateCardGlow(event, this)">
+                        <span class="attr-number font-syne font-extrabold text-6xl md:text-8xl text-white/[0.06] leading-none">03</span>
+                        <h3 class="font-syne font-bold text-2xl md:text-3xl tracking-tight mt-4">Fun</h3>
+                        <p class="font-mont font-light text-sm md:text-base text-white/40 mt-4 leading-relaxed max-w-md">
+                            We are a vibrant and energetic brand that thrives on excitement, entertainment, and engagement. Your go-to brand, known for our ability to captivate you.
+                        </p>
+                        <div class="flex items-center gap-2 mt-6">
+                            <div class="w-8 h-[1px] bg-orange-brand"></div>
+                            <span class="font-barlow text-xs uppercase tracking-[0.2em] text-orange-brand/60">Persona</span>
+                        </div>
+                    </div>
+
+                    <!-- Distinctive -->
+                    <div class="attr-card rounded-2xl p-8 md:p-12 bg-dark/50 reveal stagger-4" onmousemove="updateCardGlow(event, this)">
+                        <span class="attr-number font-syne font-extrabold text-6xl md:text-8xl text-white/[0.06] leading-none">04</span>
+                        <h3 class="font-syne font-bold text-2xl md:text-3xl tracking-tight mt-4">Distinctive</h3>
+                        <p class="font-mont font-light text-sm md:text-base text-white/40 mt-4 leading-relaxed max-w-md">
+                            We bring a unique approach that differentiates our brand in a saturated digital landscape. Innovation is our watchword.
+                        </p>
+                        <div class="flex items-center gap-2 mt-6">
+                            <div class="w-8 h-[1px] bg-ocean"></div>
+                            <span class="font-barlow text-xs uppercase tracking-[0.2em] text-ocean/60">Differentiator</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="relative py-24 md:py-40 overflow-hidden">
+            <div class="watermark absolute bottom-0 left-4 md:left-12">SB</div>
+            <div class="max-w-[1400px] mx-auto px-6 md:px-8">
+                <div class="grid md:grid-cols-12 gap-12 mb-16 md:mb-24">
+                    <div class="md:col-span-5">
+                        <span class="font-barlow font-medium text-xs uppercase tracking-[0.3em] text-orange-brand reveal">What We Do</span>
+                        <h2 class="font-syne font-extrabold text-3xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[1.05] mt-4 reveal stagger-1">
+                            Services that <span class="neon-text">elevate</span> your brand
+                        </h2>
+                    </div>
+                    <div class="md:col-span-5 md:col-start-8 flex items-end">
+                        <p class="font-mont font-light text-base text-white/40 leading-relaxed reveal stagger-2">
+                            Through a strategic blend of creativity, authenticity, and innovation, SuperBio is positioned as a trustworthy, fun, different, and futuristic brand.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Service Rows -->
+                <div class="reveal stagger-1">
+                    <div class="service-row flex items-center justify-between py-8 md:py-10 px-4 group">
+                        <div class="flex items-center gap-6 md:gap-10">
+                            <span class="font-barlow font-light text-2xl md:text-4xl text-white/10 group-hover:text-ocean/30 transition-colors duration-400">01</span>
+                            <h3 class="font-syne font-bold text-xl md:text-3xl tracking-tight group-hover:text-cyan-light transition-colors duration-400">Visual Content Creation</h3>
+                        </div>
+                        <i data-lucide="arrow-up-right" class="service-arrow w-5 h-5 text-cyan-light"></i>
+                    </div>
+                </div>
+                <div class="reveal stagger-2">
+                    <div class="service-row flex items-center justify-between py-8 md:py-10 px-4 group">
+                        <div class="flex items-center gap-6 md:gap-10">
+                            <span class="font-barlow font-light text-2xl md:text-4xl text-white/10 group-hover:text-ocean/30 transition-colors duration-400">02</span>
+                            <h3 class="font-syne font-bold text-xl md:text-3xl tracking-tight group-hover:text-cyan-light transition-colors duration-400">Digital Storytelling</h3>
+                        </div>
+                        <i data-lucide="arrow-up-right" class="service-arrow w-5 h-5 text-cyan-light"></i>
+                    </div>
+                </div>
+                <div class="reveal stagger-3">
+                    <div class="service-row flex items-center justify-between py-8 md:py-10 px-4 group">
+                        <div class="flex items-center gap-6 md:gap-10">
+                            <span class="font-barlow font-light text-2xl md:text-4xl text-white/10 group-hover:text-ocean/30 transition-colors duration-400">03</span>
+                            <h3 class="font-syne font-bold text-xl md:text-3xl tracking-tight group-hover:text-cyan-light transition-colors duration-400">Brand Identity & Strategy</h3>
+                        </div>
+                        <i data-lucide="arrow-up-right" class="service-arrow w-5 h-5 text-cyan-light"></i>
+                    </div>
+                </div>
+                <div class="reveal stagger-4">
+                    <div class="service-row flex items-center justify-between py-8 md:py-10 px-4 group">
+                        <div class="flex items-center gap-6 md:gap-10">
+                            <span class="font-barlow font-light text-2xl md:text-4xl text-white/10 group-hover:text-ocean/30 transition-colors duration-400">04</span>
+                            <h3 class="font-syne font-bold text-xl md:text-3xl tracking-tight group-hover:text-cyan-light transition-colors duration-400">Audience Engagement</h3>
+                        </div>
+                        <i data-lucide="arrow-up-right" class="service-arrow w-5 h-5 text-cyan-light"></i>
+                    </div>
+                </div>
+                <div class="reveal stagger-5">
+                    <div class="service-row flex items-center justify-between py-8 md:py-10 px-4 group" style="border-bottom: none;">
+                        <div class="flex items-center gap-6 md:gap-10">
+                            <span class="font-barlow font-light text-2xl md:text-4xl text-white/10 group-hover:text-ocean/30 transition-colors duration-400">05</span>
+                            <h3 class="font-syne font-bold text-xl md:text-3xl tracking-tight group-hover:text-cyan-light transition-colors duration-400">Educational & Entertainment Media</h3>
+                        </div>
+                        <i data-lucide="arrow-up-right" class="service-arrow w-5 h-5 text-cyan-light"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Work Section -->
+        <section id="work" class="relative py-24 md:py-40 bg-dark-card overflow-hidden">
+            <div class="max-w-[1400px] mx-auto px-6 md:px-8">
+                <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16 md:mb-24">
+                    <div>
+                        <span class="font-barlow font-medium text-xs uppercase tracking-[0.3em] text-ocean reveal">Selected Work</span>
+                        <h2 class="font-syne font-extrabold text-3xl md:text-5xl lg:text-6xl tracking-[-0.03em] mt-4 reveal stagger-1">
+                            Projects that <span class="neon-text">inspire</span>
+                        </h2>
+                    </div>
+                    <a href="#" class="font-barlow font-medium text-sm uppercase tracking-[0.15em] text-white/40 hover:text-cyan-light transition-colors duration-300 flex items-center gap-2 reveal stagger-2">
+                        View All Projects <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <!-- Work Grid -->
+                <div class="grid md:grid-cols-2 gap-4 md:gap-6">
+                    <div class="work-card rounded-2xl aspect-[4/3] reveal stagger-1">
+                        <img src="https://picsum.photos/seed/superbio-digital/800/600.jpg" alt="Digital Campaign" class="absolute inset-0 w-full h-full object-cover rounded-2xl">
+                        <div class="overlay rounded-2xl"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 md:p-8 card-content">
+                            <span class="font-barlow text-xs uppercase tracking-[0.2em] text-orange-brand">Digital Campaign</span>
+                            <h3 class="font-syne font-bold text-xl md:text-2xl mt-2">Neon Horizons</h3>
+                            <p class="font-mont text-sm text-white/40 mt-1">Brand Identity & Visual Content</p>
+                        </div>
+                        <div class="arrow-icon absolute top-6 right-6 w-10 h-10 rounded-full border border-white/20 flex items-center justify-center">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-white"></i>
+                        </div>
+                    </div>
+
+                    <div class="work-card rounded-2xl aspect-[4/3] reveal stagger-2">
+                        <img src="https://picsum.photos/seed/superbio-creative/800/600.jpg" alt="Creative Direction" class="absolute inset-0 w-full h-full object-cover rounded-2xl">
+                        <div class="overlay rounded-2xl"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 md:p-8 card-content">
+                            <span class="font-barlow text-xs uppercase tracking-[0.2em] text-cyan-light">Creative Direction</span>
+                            <h3 class="font-syne font-bold text-xl md:text-2xl mt-2">Pulse Motion</h3>
+                            <p class="font-mont text-sm text-white/40 mt-1">Motion Design & Storytelling</p>
+                        </div>
+                        <div class="arrow-icon absolute top-6 right-6 w-10 h-10 rounded-full border border-white/20 flex items-center justify-center">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-white"></i>
+                        </div>
+                    </div>
+
+                    <div class="work-card rounded-2xl aspect-[4/3] reveal stagger-3">
+                        <img src="https://picsum.photos/seed/superbio-brand/800/600.jpg" alt="Brand Strategy" class="absolute inset-0 w-full h-full object-cover rounded-2xl">
+                        <div class="overlay rounded-2xl"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 md:p-8 card-content">
+                            <span class="font-barlow text-xs uppercase tracking-[0.2em] text-ocean">Brand Strategy</span>
+                            <h3 class="font-syne font-bold text-xl md:text-2xl mt-2">Echo Chamber</h3>
+                            <p class="font-mont text-sm text-white/40 mt-1">Audience Engagement & Growth</p>
+                        </div>
+                        <div class="arrow-icon absolute top-6 right-6 w-10 h-10 rounded-full border border-white/20 flex items-center justify-center">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-white"></i>
+                        </div>
+                    </div>
+
+                    <div class="work-card rounded-2xl aspect-[4/3] reveal stagger-4">
+                        <img src="https://picsum.photos/seed/superbio-media/800/600.jpg" alt="Media Production" class="absolute inset-0 w-full h-full object-cover rounded-2xl">
+                        <div class="overlay rounded-2xl"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 md:p-8 card-content">
+                            <span class="font-barlow text-xs uppercase tracking-[0.2em] text-orange-brand">Media Production</span>
+                            <h3 class="font-syne font-bold text-xl md:text-2xl mt-2">Flux State</h3>
+                            <p class="font-mont text-sm text-white/40 mt-1">Educational Content Series</p>
+                        </div>
+                        <div class="arrow-icon absolute top-6 right-6 w-10 h-10 rounded-full border border-white/20 flex items-center justify-center">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section id="contact" class="relative py-32 md:py-48 overflow-hidden">
+            <div class="glow-blob w-[700px] h-[700px] bg-ocean top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="opacity: 0.06;"></div>
+            <div class="glow-blob w-[400px] h-[400px] bg-orange-brand top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2" style="opacity: 0.04;"></div>
+
+            <div class="max-w-[1400px] mx-auto px-6 md:px-8 text-center relative z-10">
+                <span class="font-barlow font-medium text-xs uppercase tracking-[0.3em] text-orange-brand reveal">Let's Create</span>
+                <h2 class="font-syne font-extrabold text-4xl md:text-6xl lg:text-8xl tracking-[-0.04em] leading-[0.9] mt-6 reveal stagger-1">
+                    Ready to craft<br>
+                    <span class="neon-text">something bold?</span>
+                </h2>
+                <p class="font-mont font-light text-base md:text-lg text-white/40 max-w-xl mx-auto mt-8 leading-relaxed reveal stagger-2">
+                    SuperBio believes in fostering a sense of connection by delivering high-quality content that resonates emotionally and intellectually.
+                </p>
+                <div class="mt-12 reveal stagger-3">
+                    <a href="mailto:hello@superbio.com" class="cta-btn inline-flex items-center gap-3 px-10 py-5 rounded-full text-white font-mont font-semibold text-sm uppercase tracking-[0.1em]">
+                        <span class="flex items-center gap-3">Start a Project <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                    </a>
+                </div>
+                <p class="font-mont text-xs text-white/20 mt-6 reveal stagger-4">hello@superbio.com</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-white/[0.06] py-12 md:py-16">
+            <div class="max-w-[1400px] mx-auto px-6 md:px-8">
+                <div class="grid md:grid-cols-12 gap-12">
+                    <div class="md:col-span-4">
+                        <div class="flex items-center gap-1 mb-4">
+                            <span class="font-syne font-extrabold text-xl tracking-tight text-white">SUPER</span>
+                            <span class="font-syne font-extrabold text-xl tracking-tight neon-text">BIO</span>
+                        </div>
+                        <p class="font-mont font-light text-sm text-white/30 leading-relaxed max-w-xs">
+                            Crafting the future of digital content through creativity, innovation, and emotional engagement.
+                        </p>
+                    </div>
+                    <div class="md:col-span-2 md:col-start-6">
+                        <h4 class="font-barlow font-medium text-xs uppercase tracking-[0.2em] text-white/50 mb-4">Navigate</h4>
+                        <ul class="space-y-3">
+                            <li><a href="#about" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">About</a></li>
+                            <li><a href="#attributes" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">Attributes</a></li>
+                            <li><a href="#services" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">Services</a></li>
+                            <li><a href="#work" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">Work</a></li>
+                        </ul>
+                    </div>
+                    <div class="md:col-span-2">
+                        <h4 class="font-barlow font-medium text-xs uppercase tracking-[0.2em] text-white/50 mb-4">Connect</h4>
+                        <ul class="space-y-3">
+                            <li><a href="#" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">Instagram</a></li>
+                            <li><a href="#" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">Twitter / X</a></li>
+                            <li><a href="#" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">LinkedIn</a></li>
+                            <li><a href="#" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">YouTube</a></li>
+                        </ul>
+                    </div>
+                    <div class="md:col-span-2">
+                        <h4 class="font-barlow font-medium text-xs uppercase tracking-[0.2em] text-white/50 mb-4">Legal</h4>
+                        <ul class="space-y-3">
+                            <li><a href="#" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">Privacy Policy</a></li>
+                            <li><a href="#" class="font-mont text-sm text-white/30 hover:text-cyan-light transition-colors duration-300">Terms of Use</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row items-center justify-between mt-16 pt-8 border-t border-white/[0.04]">
+                    <p class="font-mont text-xs text-white/20">© 2025 SuperBio. All rights reserved.</p>
+                    <p class="font-mont text-xs text-white/20 mt-2 md:mt-0">Crafted with precision & passion.</p>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // ===================== LOADING SCREEN =====================
+        let loaderProgress = 0;
+        const counterEl = document.getElementById('counter-num');
+        const progressEl = document.getElementById('loader-progress');
+        const loaderEl = document.getElementById('loader');
+        const mainContent = document.getElementById('main-content');
+
+        function updateLoader() {
+            loaderProgress += Math.random() * 3 + 1;
+            if (loaderProgress > 100) loaderProgress = 100;
+            counterEl.textContent = Math.floor(loaderProgress);
+            progressEl.style.width = loaderProgress + '%';
+
+            if (loaderProgress < 100) {
+                setTimeout(updateLoader, 40 + Math.random() * 60);
+            } else {
+                setTimeout(() => {
+                    loaderEl.classList.add('done');
+                    mainContent.style.opacity = '1';
+                    mainContent.style.transition = 'opacity 0.8s ease';
+                    initHeroAnimations();
+                    initAll();
+                }, 400);
+            }
+        }
+        window.addEventListener('load', () => {
+            setTimeout(updateLoader, 800);
+        });
+
+        // ===================== HERO ANIMATIONS =====================
+        function initHeroAnimations() {
+            document.querySelectorAll('.hero-anim').forEach(el => {
+                el.style.transform = el.style.transform.replace(/translateY\(100%\)/g, 'translateY(0)');
+                el.style.opacity = '1';
+            });
+        }
+
+        // ===================== CUSTOM CURSOR =====================
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            cursorDot.style.left = mouseX - 4 + 'px';
+            cursorDot.style.top = mouseY - 4 + 'px';
+        });
+
+        function animateCursorRing() {
+            ringX += (mouseX - ringX) * 0.12;
+            ringY += (mouseY - ringY) * 0.12;
+            cursorRing.style.left = ringX - 20 + 'px';
+            cursorRing.style.top = ringY - 20 + 'px';
+            requestAnimationFrame(animateCursorRing);
+        }
+        animateCursorRing();
+
+        document.querySelectorAll('a, button, .work-card, .service-row, .attr-card, .cta-btn').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorRing.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovering'));
+        });
+
+        // ===================== PARTICLE SYSTEM =====================
+        class ParticleSystem {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.resize();
+                this.createParticles();
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                this.canvas.width = this.canvas.parentElement.offsetWidth;
+                this.canvas.height = this.canvas.parentElement.offsetHeight;
+            }
+
+            createParticles() {
+                const count = Math.min(Math.floor((this.canvas.width * this.canvas.height) / 18000), 80);
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.4,
+                        vy: (Math.random() - 0.5) * 0.4,
+                        size: Math.random() * 1.5 + 0.5,
+                        opacity: Math.random() * 0.4 + 0.1,
+                        color: Math.random() > 0.7 ? 'cyan' : 'blue'
+                    });
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                this.particles.forEach((p, i) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > this.canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > this.canvas.height) p.vy *= -1;
+
+                    const col = p.color === 'cyan' ? `rgba(157,244,254,${p.opacity})` : `rgba(0,119,182,${p.opacity})`;
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    this.ctx.fillStyle = col;
+                    this.ctx.fill();
+
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const dx = p.x - this.particles[j].x;
+                        const dy = p.y - this.particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 130) {
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(p.x, p.y);
+                            this.ctx.lineTo(this.particles[j].x, this.particles[j].y);
+                            const lineOpacity = 0.08 * (1 - dist / 130);
+                            this.ctx.strokeStyle = `rgba(0,119,182,${lineOpacity})`;
+                            this.ctx.lineWidth = 0.5;
+                            this.ctx.stroke();
+                        }
+                    }
+                });
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        // ===================== SCROLL REVEAL =====================
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        // Counter animation
+                        if (entry.target.querySelector('.counter')) {
+                            entry.target.querySelectorAll('.counter').forEach(animateCounter);
+                        }
+                    }
+                });
+            }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+            document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // ===================== COUNTER ANIMATION =====================
+        function animateCounter(el) {
+            if (el.dataset.animated) return;
+            el.dataset.animated = 'true';
+            const target = parseInt(el.dataset.target);
+            const duration = 2000;
+            const start = performance.now();
+
+            function update(now) {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                el.textContent = Math.floor(target * eased) + (target >= 2 ? 'M+' : '+');
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        // ===================== CARD GLOW =====================
+        function updateCardGlow(e, card) {
+            const rect = card.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            card.style.setProperty('--mx', x + '%');
+            card.style.setProperty('--my', y + '%');
+        }
+
+        // ===================== NAVBAR SCROLL =====================
+        function initNavbar() {
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 100) {
+                    navbar.style.background = 'rgba(5,5,5,0.85)';
+                    navbar.style.backdropFilter = 'blur(16px)';
+                    navbar.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                } else {
+                    navbar.style.background = 'transparent';
+                    navbar.style.backdropFilter = 'none';
+                    navbar.style.borderBottom = 'none';
+                }
+            });
+        }
+
+        // ===================== MOBILE MENU =====================
+        let menuOpen = false;
+        function toggleMobileMenu() {
+            menuOpen = !menuOpen;
+            const menu = document.getElementById('mobile-menu');
+            const lines = document.querySelectorAll('.menu-line');
+            if (menuOpen) {
+                menu.classList.add('open');
+                lines[0].style.transform = 'rotate(45deg) translateY(3px)';
+                lines[1].style.transform = 'rotate(-45deg) translateY(-3px)';
+                document.body.style.overflow = 'hidden';
+            } else {
+                closeMobileMenu();
+            }
+        }
+        function closeMobileMenu() {
+            menuOpen = false;
+            const menu = document.getElementById('mobile-menu');
+            const lines = document.querySelectorAll('.menu-line');
+            menu.classList.remove('open');
+            lines[0].style.transform = 'none';
+            lines[1].style.transform = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // ===================== SMOOTH SCROLL =====================
+        function initLenis() {
+            const lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smoothWheel: true,
+            });
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = document.querySelector(anchor.getAttribute('href'));
+                    if (target) lenis.scrollTo(target, { offset: -80 });
+                });
+            });
+        }
+
+        // ===================== INIT ALL =====================
+        function initAll() {
+            const canvas = document.getElementById('hero-canvas');
+            if (canvas) {
+                const ps = new ParticleSystem(canvas);
+                ps.animate();
+            }
+            initScrollReveal();
+            initNavbar();
+            initLenis();
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
